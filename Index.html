@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AI Video Production Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', '"Inter"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            studio: {
+              bg: '#090d16',
+              surface: '#111827',
+              card: '#161f32',
+              border: '#243047',
+              accent: '#6366f1',
+              accentHover: '#4f46e5',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #090d16;
+      color: #f1f5f9;
+      font-family: 'Noto Sans Thai', 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    /* Custom scrollbar for dark mode */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+      50% { opacity: 0.72; box-shadow: 0 0 12px 2px rgba(245, 158, 11, 0.25); }
+    }
+    .badge-processing {
+      animation: pulseGlow 1.6s ease-in-out infinite;
+    }
+    .touch-target {
+      min-height: 48px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-studio-bg text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 border-b border-studio-border bg-studio-bg/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/20">
+          <i data-lucide="clapperboard" class="h-6 w-6 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="truncate text-lg font-bold tracking-tight text-white sm:text-xl">AI Video Production Studio</h1>
+          <p class="truncate text-xs text-slate-400">ระบบจัดการและสั่งผลิตวิดีโอ AI อัตโนมัติ</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Connection Status Pill -->
+        <button id="headerStatusPill" type="button" class="hidden sm:flex items-center gap-2 rounded-full border border-studio-border bg-studio-surface px-3.5 py-2 text-xs font-medium text-slate-300 transition hover:border-slate-600">
+          <span id="statusDot" class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
+          <span id="statusText">ยังไม่ตั้งค่าการเชื่อมต่อ</span>
+        </button>
+
+        <!-- Settings Gear Button -->
+        <button id="openSettingsBtn" type="button" aria-label="ตั้งค่าการเชื่อมต่อ" class="touch-target flex items-center justify-center gap-2 rounded-xl border border-studio-border bg-studio-surface px-3.5 py-2.5 text-sm font-medium text-slate-200 transition hover:border-indigo-500/60 hover:bg-slate-800 active:scale-95">
+          <i data-lucide="settings" class="h-5 w-5 text-indigo-400"></i>
+          <span class="hidden md:inline">ตั้งค่า</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tablet-First Tab Bar -->
+    <div class="mx-auto max-w-6xl px-4 pb-3 sm:px-6">
+      <nav class="grid grid-cols-3 gap-1.5 rounded-2xl border border-studio-border bg-studio-surface p-1.5 sm:gap-2" role="tablist">
+        <button id="tabBtnCreate" type="button" role="tab" aria-selected="true" class="touch-target flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-2.5 py-2.5 text-xs font-semibold text-white shadow-md shadow-indigo-600/20 transition sm:gap-2 sm:px-4 sm:text-sm md:text-base">
+          <i data-lucide="sparkles" class="h-4 w-4 shrink-0 sm:h-5 sm:w-5"></i>
+          <span class="truncate">1. สร้างโปรเจกต์ใหม่</span>
+        </button>
+        <button id="tabBtnDashboard" type="button" role="tab" aria-selected="false" class="touch-target flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2.5 text-xs font-semibold text-slate-400 transition hover:bg-slate-800/70 hover:text-slate-200 sm:gap-2 sm:px-4 sm:text-sm md:text-base">
+          <i data-lucide="layout-dashboard" class="h-4 w-4 shrink-0 sm:h-5 sm:w-5"></i>
+          <span class="truncate">2. ติดตามสถานะและคลังไฟล์</span>
+        </button>
+        <button id="tabBtnMerger" type="button" role="tab" aria-selected="false" class="touch-target flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2.5 text-xs font-semibold text-slate-400 transition hover:bg-slate-800/70 hover:text-slate-200 sm:gap-2 sm:px-4 sm:text-sm md:text-base">
+          <i data-lucide="film" class="h-4 w-4 shrink-0 sm:h-5 sm:w-5"></i>
+          <span class="truncate">3. รวมไฟล์วิดีโอ</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="mx-auto max-w-6xl px-4 py-6 pb-20 sm:px-6">
+
+    <!-- ==================== TAB 1: PROJECT CREATOR ==================== -->
+    <section id="tabCreate" class="space-y-6">
+
+      <!-- Section 1: Project Metadata -->
+      <div class="rounded-2xl border border-studio-border bg-studio-surface p-5 shadow-xl sm:p-6">
+        <div class="mb-5 flex items-center gap-2.5 border-b border-studio-border pb-3.5">
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-400">
+            <i data-lucide="sliders-horizontal" class="h-4 w-4"></i>
+          </span>
+          <h2 class="text-base font-semibold text-white sm:text-lg">ข้อมูลตั้งต้นโปรเจกต์ (Project Metadata)</h2>
+        </div>
+
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <!-- Topic_Title -->
+          <div class="md:col-span-2">
+            <label for="topicTitle" class="mb-2 block text-sm font-medium text-slate-300">
+              ชื่อหัวข้อคลิป (<code class="text-indigo-300">Topic_Title</code>) <span class="text-rose-400">*</span>
+            </label>
+            <input id="topicTitle" type="text" placeholder="เช่น 5 ความลับของจักรวาลที่คุณอาจไม่เคยรู้" class="touch-target w-full rounded-xl border border-studio-border bg-studio-bg px-4 py-3 text-base text-white placeholder-slate-500 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+          </div>
+
+          <!-- Aspect_Ratio Segmented Control -->
+          <div>
+            <label class="mb-2 block text-sm font-medium text-slate-300">
+              สัดส่วนวิดีโอ (<code class="text-indigo-300">Aspect_Ratio</code>)
+            </label>
+            <div class="grid grid-cols-2 gap-2 rounded-xl border border-studio-border bg-studio-bg p-1.5">
+              <button type="button" data-aspect="9:16" class="aspect-btn touch-target flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 py-2.5 text-sm font-medium text-white shadow transition">
+                <i data-lucide="smartphone" class="h-4 w-4 shrink-0"></i>
+                <span>9:16 แนวตั้ง (TikTok/Reels)</span>
+              </button>
+              <button type="button" data-aspect="16:9" class="aspect-btn touch-target flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-400 transition hover:text-slate-200">
+                <i data-lucide="monitor" class="h-4 w-4 shrink-0"></i>
+                <span>16:9 แนวนอน (YouTube)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Video_Model -->
+          <div>
+            <label for="videoModel" class="mb-2 block text-sm font-medium text-slate-300">
+              โมเดลสร้างวิดีโอ (<code class="text-indigo-300">Video_Model</code>)
+            </label>
+            <div class="relative">
+              <select id="videoModel" class="touch-target w-full appearance-none rounded-xl border border-studio-border bg-studio-bg px-4 py-3 pr-10 text-base text-white transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+                <option value="google-flow">Google Flow (AI Pro - คัดลอก Prompt ไปเจนฟรี 100%)</option>
+                <option value="gemini-omni-1.2-flash">gemini-omni-1.2-flash (Google Gemini API - Paid Tier)</option>
+                <option value="fal-ai/kling-video/v1.6/pro/text-to-video">fal-ai/kling-video/v1.6/pro/text-to-video</option>
+                <option value="fal-ai/veo2">fal-ai/veo2</option>
+                <option value="fal-ai/veo3">fal-ai/veo3</option>
+              </select>
+              <i data-lucide="chevron-down" class="pointer-events-none absolute right-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"></i>
+            </div>
+          </div>
+
+          <!-- Voice_Name -->
+          <div class="md:col-span-2">
+            <label for="voiceName" class="mb-2 block text-sm font-medium text-slate-300">
+              เสียงพากย์ Gemini TTS (<code class="text-indigo-300">Voice_Name</code>)
+            </label>
+            <div class="relative">
+              <select id="voiceName" class="touch-target w-full appearance-none rounded-xl border border-studio-border bg-studio-bg px-4 py-3 pr-10 text-base text-white transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+                <option value="Charon">Charon (ชาย - ทุ้มสุขุม สารคดี)</option>
+                <option value="Kore">Kore (หญิง - ชัดเจน น่าเชื่อถือ)</option>
+                <option value="Puck">Puck (ชาย - เป็นมิตร ฟังสบาย)</option>
+                <option value="Fenrir">Fenrir (ชาย - ทรงพลัง น่าตื่นเต้น)</option>
+                <option value="Aoede">Aoede (หญิง - นุ่มนวล เล่าเรื่อง)</option>
+              </select>
+              <i data-lucide="chevron-down" class="pointer-events-none absolute right-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: AI Script & Scene Generator -->
+      <div class="rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-studio-surface via-studio-surface to-indigo-950/30 p-5 shadow-xl sm:p-6">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-studio-border pb-3.5">
+          <div class="flex items-center gap-2.5">
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-500/20 text-violet-300">
+              <i data-lucide="wand-2" class="h-4 w-4"></i>
+            </span>
+            <div>
+              <h2 class="text-base font-semibold text-white sm:text-lg">ตัวช่วยแตกสคริปต์ด้วย AI (Gemini 3.8 Flash)</h2>
+              <p class="text-xs text-slate-400">วางบทความหรือเนื้อหาดิบ แล้วให้ AI แปลงเป็นบทพากย์และ Prompt รายฉากอัตโนมัติ</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label for="rawContent" class="mb-2 block text-sm font-medium text-slate-300">บทความหรือเนื้อหาดิบ</label>
+            <textarea id="rawContent" rows="5" placeholder="วางบทความ สรุปข่าว ไอเดีย หรือโครงเรื่องที่ต้องการทำคลิปที่นี่..." class="w-full rounded-xl border border-studio-border bg-studio-bg p-4 text-base leading-relaxed text-white placeholder-slate-500 transition focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/30"></textarea>
+          </div>
+
+          <button id="generateAiBtn" type="button" class="touch-target flex w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-6 py-3.5 text-base font-semibold text-white shadow-lg shadow-violet-600/25 transition hover:from-violet-500 hover:to-indigo-500 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60">
+            <i data-lucide="sparkles" class="h-5 w-5"></i>
+            <span>✨ ให้ Gemini แตกสคริปต์และ Prompt อัตโนมัติ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Section 3: Full Voiceover Script & Scenes Editor -->
+      <div class="rounded-2xl border border-studio-border bg-studio-surface p-5 shadow-xl sm:p-6">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-studio-border pb-3.5">
+          <div class="flex items-center gap-2.5">
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/15 text-cyan-400">
+              <i data-lucide="mic" class="h-4 w-4"></i>
+            </span>
+            <h2 class="text-base font-semibold text-white sm:text-lg">บทพากย์รวม (Full Voiceover Script)</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+            <span id="voiceCharCount" class="rounded-lg border border-studio-border bg-studio-bg px-3 py-1.5 text-slate-300">0 ตัวอักษร</span>
+            <span id="voiceWordCount" class="rounded-lg border border-studio-border bg-studio-bg px-3 py-1.5 text-slate-300">0 คำ</span>
+            <span id="voiceEstDuration" class="rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 text-cyan-300">เวลาพูดโดยประมาณ: 0 วินาที</span>
+          </div>
+        </div>
+
+        <textarea id="fullVoiceover" rows="5" placeholder="บทพากย์ภาษาไทย (สามารถใช้ <short pause> หรือ <pause> เพื่อจัดจังหวะการเว้นวรรคเสียงพากย์)..." class="w-full rounded-xl border border-studio-border bg-studio-bg p-4 text-base leading-relaxed text-white placeholder-slate-500 transition focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/30"></textarea>
+
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <div class="flex flex-wrap items-center gap-2">
+            <span>แทรกจังหวะด่วน:</span>
+            <button type="button" data-pause="<short pause>" class="insert-pause-btn rounded-lg border border-studio-border bg-studio-bg px-3 py-2 font-mono text-slate-300 transition hover:border-cyan-500/50 hover:text-cyan-300 active:scale-95">+ &lt;short pause&gt;</button>
+            <button type="button" data-pause="<pause>" class="insert-pause-btn rounded-lg border border-studio-border bg-studio-bg px-3 py-2 font-mono text-slate-300 transition hover:border-cyan-500/50 hover:text-cyan-300 active:scale-95">+ &lt;pause&gt;</button>
+          </div>
+          <button id="copyVoiceoverBtn" type="button" class="flex items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-4 py-2 text-xs font-semibold text-cyan-300 transition hover:bg-cyan-500/20 active:scale-95">
+            <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+            <span>📋 คัดลอกบทพากย์</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scenes List -->
+      <div class="rounded-2xl border border-studio-border bg-studio-surface p-5 shadow-xl sm:p-6">
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-studio-border pb-3.5">
+          <div class="flex items-center gap-2.5">
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
+              <i data-lucide="film" class="h-4 w-4"></i>
+            </span>
+            <div>
+              <h2 class="text-base font-semibold text-white sm:text-lg">รายการฉากย่อย (Scenes List)</h2>
+              <p id="scenesSummaryText" class="text-xs text-slate-400">ทั้งหมด 1 ฉาก • ความยาวรวม 5 วินาที</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="https://flow.google.com/" target="_blank" rel="noopener noreferrer" class="touch-target flex items-center gap-2 rounded-xl border border-violet-500/40 bg-violet-500/15 px-4 py-2 text-sm font-semibold text-violet-200 transition hover:bg-violet-500/25 active:scale-95">
+              <i data-lucide="external-link" class="h-4 w-4"></i>
+              <span>🎬 เปิด Google Flow</span>
+            </a>
+            <button id="copyAllPromptsBtn" type="button" class="touch-target flex items-center gap-2 rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-4 py-2 text-sm font-semibold text-indigo-200 transition hover:bg-indigo-500/25 active:scale-95">
+              <i data-lucide="copy-check" class="h-4 w-4"></i>
+              <span>📋 คัดลอกทุกฉาก</span>
+            </button>
+            <button id="addSceneTopBtn" type="button" class="touch-target flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-emerald-300 transition hover:bg-emerald-500/20 active:scale-95">
+              <i data-lucide="plus" class="h-4 w-4"></i>
+              <span>+ เพิ่มฉากใหม่</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="scenesContainer" class="space-y-4">
+          <!-- Scene cards rendered by JS -->
+        </div>
+
+        <button id="addSceneBottomBtn" type="button" class="touch-target mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-slate-600 bg-studio-bg/50 px-4 py-3 text-sm font-semibold text-slate-300 transition hover:border-emerald-500/60 hover:text-emerald-300 active:scale-[0.99]">
+          <i data-lucide="plus-circle" class="h-5 w-5"></i>
+          <span>+ เพิ่มฉากใหม่</span>
+        </button>
+      </div>
+
+      <!-- Primary Submit Action -->
+      <div class="pt-2">
+        <button id="submitProjectBtn" type="button" class="touch-target flex w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 px-6 py-4 text-lg font-bold text-white shadow-xl shadow-indigo-600/30 transition hover:from-indigo-500 hover:via-blue-500 hover:to-cyan-500 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60">
+          <i data-lucide="rocket" class="h-6 w-6"></i>
+          <span>🚀 ส่งข้อมูลไปสร้างวิดีโอ (Send to Google Apps Script)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DASHBOARD & STATUS ==================== -->
+    <section id="tabDashboard" class="hidden space-y-6">
+
+      <!-- Dashboard Toolbar -->
+      <div class="flex flex-col gap-4 rounded-2xl border border-studio-border bg-studio-surface p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">ติดตามสถานะการผลิตและคลังไฟล์</h2>
+          <p id="dashboardLastUpdated" class="text-xs text-slate-400">กดปุ่มรีเฟรชเพื่อดึงข้อมูลล่าสุดจาก Google Apps Script</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="loadDemoBtn" type="button" class="touch-target flex items-center justify-center gap-2 rounded-xl border border-studio-border bg-studio-bg px-4 py-2.5 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white active:scale-95">
+            <i data-lucide="eye" class="h-4 w-4"></i>
+            <span>ดูข้อมูลตัวอย่าง</span>
+          </button>
+          <button id="refreshStatusBtn" type="button" class="touch-target flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-500 active:scale-95 disabled:opacity-60">
+            <i data-lucide="refresh-cw" class="h-4 w-4"></i>
+            <span>🔄 รีเฟรชสถานะ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Status Filter Pills -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" data-filter="ALL" class="filter-pill touch-target rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition">ทั้งหมด (<span id="countAll">0</span>)</button>
+        <button type="button" data-filter="READY" class="filter-pill touch-target rounded-xl border border-studio-border bg-studio-surface px-4 py-2 text-sm font-medium text-sky-300 transition hover:border-sky-500/50">READY (<span id="countReady">0</span>)</button>
+        <button type="button" data-filter="PROCESSING" class="filter-pill touch-target rounded-xl border border-studio-border bg-studio-surface px-4 py-2 text-sm font-medium text-amber-300 transition hover:border-amber-500/50">PROCESSING (<span id="countProcessing">0</span>)</button>
+        <button type="button" data-filter="COMPLETED" class="filter-pill touch-target rounded-xl border border-studio-border bg-studio-surface px-4 py-2 text-sm font-medium text-emerald-300 transition hover:border-emerald-500/50">COMPLETED (<span id="countCompleted">0</span>)</button>
+      </div>
+
+      <!-- Projects Grid -->
+      <div id="projectsGrid" class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <!-- Empty / Initial State rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: VIDEO MERGER (IN-BROWSER) ==================== -->
+    <section id="tabMerger" class="hidden space-y-6">
+      <div class="rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-studio-surface via-studio-surface to-indigo-950/30 p-5 shadow-xl sm:p-6">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-studio-border pb-3.5">
+          <div class="flex items-center gap-2.5">
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-300">
+              <i data-lucide="clapperboard" class="h-4 w-4"></i>
+            </span>
+            <div>
+              <h2 class="text-base font-semibold text-white sm:text-lg">รวมคลิปวิดีโอ + เสียงพากย์ (ฟรี 100% บนเบราว์เซอร์)</h2>
+              <p class="text-xs text-slate-400">นำคลิปย่อยที่เจนจาก Google Flow มาต่อกันและซ้อนเสียงพากย์เป็นไฟล์เดียวบนแท็บเล็ตได้เลย</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <!-- Output Aspect Ratio -->
+          <div>
+            <label class="mb-2 block text-sm font-medium text-slate-300">สัดส่วนวิดีโอเอาต์พุต</label>
+            <div class="grid grid-cols-2 gap-2 rounded-xl border border-studio-border bg-studio-bg p-1.5">
+              <button type="button" data-merge-aspect="9:16" class="merge-aspect-btn touch-target flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white shadow transition">
+                <i data-lucide="smartphone" class="h-4 w-4"></i>
+                <span>9:16 แนวตั้ง</span>
+              </button>
+              <button type="button" data-merge-aspect="16:9" class="merge-aspect-btn touch-target flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-400 transition hover:text-slate-200">
+                <i data-lucide="monitor" class="h-4 w-4"></i>
+                <span>16:9 แนวนอน</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Audio Source Mode -->
+          <div>
+            <label for="mergeAudioFile" class="mb-2 block text-sm font-medium text-slate-300">ไฟล์เสียงพากย์ (ไม่บังคับ - MP3/WAV/M4A)</label>
+            <div class="flex items-center gap-2">
+              <label for="mergeAudioFile" class="touch-target flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-studio-border bg-studio-bg px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-cyan-500/60 hover:text-cyan-300">
+                <i data-lucide="music" class="h-4 w-4 shrink-0 text-cyan-400"></i>
+                <span id="mergeAudioLabel" class="truncate">เลือกไฟล์เสียงพากย์...</span>
+              </label>
+              <input id="mergeAudioFile" type="file" accept="audio/*" class="hidden" />
+              <button id="clearMergeAudioBtn" type="button" aria-label="ล้างไฟล์เสียง" class="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20">
+                <i data-lucide="x" class="h-4 w-4"></i>
+              </button>
+            </div>
+            <p class="mt-1.5 text-xs text-slate-400">หากไม่แนบไฟล์เสียง ระบบจะใช้เสียงเดิมจากแต่ละคลิปโดยอัตโนมัติ</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clip Selector & Ordering -->
+      <div class="rounded-2xl border border-studio-border bg-studio-surface p-5 shadow-xl sm:p-6">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-studio-border pb-3.5">
+          <div>
+            <h3 class="text-base font-semibold text-white">ลำดับคลิปวิดีโอที่จะรวม</h3>
+            <p id="mergeClipsCountText" class="text-xs text-slate-400">ยังไม่ได้เลือกไฟล์คลิป</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="clearMergeClipsBtn" type="button" class="touch-target flex items-center gap-1.5 rounded-xl border border-studio-border bg-studio-bg px-3.5 py-2 text-xs font-semibold text-slate-300 transition hover:border-rose-500/40 hover:text-rose-300">
+              <i data-lucide="trash-2" class="h-4 w-4"></i>
+              <span>ล้างรายการ</span>
+            </button>
+            <label for="mergeVideoFiles" class="touch-target flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow transition hover:bg-indigo-500 active:scale-95">
+              <i data-lucide="plus-circle" class="h-4 w-4"></i>
+              <span>+ เพิ่มไฟล์คลิป (MP4)</span>
+            </label>
+            <input id="mergeVideoFiles" type="file" accept="video/*" multiple class="hidden" />
+          </div>
+        </div>
+
+        <div id="mergeClipsList" class="space-y-2.5">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Merge Controls & Live Progress -->
+      <div class="rounded-2xl border border-studio-border bg-studio-surface p-5 shadow-xl sm:p-6">
+        <button id="startMergeBtn" type="button" class="touch-target flex w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-4 text-lg font-bold text-white shadow-xl shadow-emerald-600/25 transition hover:from-emerald-500 hover:to-teal-500 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60">
+          <i data-lucide="film" class="h-6 w-6"></i>
+          <span>🎬 เริ่มรวมคลิปเป็นวิดีโอเดียว</span>
+        </button>
+
+        <!-- Progress & Preview Area -->
+        <div id="mergeProgressBox" class="mt-5 hidden space-y-4">
+          <div>
+            <div class="mb-1.5 flex items-center justify-between text-xs font-medium">
+              <span id="mergeStatusLabel" class="text-cyan-300">กำลังเตรียมไฟล์...</span>
+              <span id="mergePercentLabel" class="text-slate-200">0%</span>
+            </div>
+            <div class="h-3 w-full overflow-hidden rounded-full bg-studio-bg">
+              <div id="mergeProgressBar" class="h-full rounded-full bg-gradient-to-r from-cyan-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="flex justify-center">
+            <canvas id="mergeCanvas" class="max-h-72 rounded-xl border border-studio-border bg-black"></canvas>
+          </div>
+        </div>
+
+        <!-- Final Output Video & Download -->
+        <div id="mergeResultBox" class="mt-5 hidden space-y-4 border-t border-studio-border pt-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-emerald-300">
+              <i data-lucide="check-circle-2" class="h-5 w-5"></i>
+              <span class="font-semibold">รวมวิดีโอเสร็จสมบูรณ์!</span>
+            </div>
+            <a id="downloadMergedLink" href="#" download="Final_Video.mp4" class="touch-target flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/25 transition hover:bg-emerald-500 active:scale-95">
+              <i data-lucide="download" class="h-4 w-4"></i>
+              <span>⬇️ ดาวน์โหลดวิดีโอ</span>
+            </a>
+          </div>
+          <video id="mergedPreviewVideo" controls playsinline class="mx-auto max-h-96 w-full rounded-xl border border-studio-border bg-black"></video>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== SETTINGS MODAL ==================== -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="w-full max-w-lg rounded-2xl border border-studio-border bg-studio-surface p-6 shadow-2xl">
+      <div class="mb-5 flex items-center justify-between border-b border-studio-border pb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/20 text-indigo-400">
+            <i data-lucide="settings" class="h-5 w-5"></i>
+          </div>
+          <h3 id="settingsTitle" class="text-lg font-bold text-white">ตั้งค่าการเชื่อมต่อระบบ</h3>
+        </div>
+        <button id="closeSettingsBtn" type="button" aria-label="ปิดหน้าต่างตั้งค่า" class="flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-800 hover:text-white">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-5">
+        <div>
+          <label for="gasUrlInput" class="mb-2 block text-sm font-medium text-slate-300">
+            Google Apps Script Web App URL <span class="text-rose-400">*</span>
+          </label>
+          <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="touch-target w-full rounded-xl border border-studio-border bg-studio-bg px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+          <p class="mt-1.5 text-xs text-slate-400">ลิงก์ Deploy Web App ที่ลงท้ายด้วย <code class="text-indigo-300">/exec</code> (ข้อมูลเก็บใน LocalStorage ของเครื่องนี้เท่านั้น)</p>
+        </div>
+
+        <div>
+          <label for="geminiKeyInput" class="mb-2 block text-sm font-medium text-slate-300">
+            Gemini API Key
+          </label>
+          <div class="relative">
+            <input id="geminiKeyInput" type="password" placeholder="AIzaSy..." class="touch-target w-full rounded-xl border border-studio-border bg-studio-bg px-4 py-3 pr-12 text-sm text-white placeholder-slate-500 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+            <button id="toggleKeyVisBtn" type="button" aria-label="แสดงหรือซ่อน API Key" class="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white">
+              <i id="toggleKeyIcon" data-lucide="eye" class="h-4 w-4"></i>
+            </button>
+          </div>
+          <p class="mt-1.5 text-xs text-slate-400">ใช้สำหรับฟีเจอร์ให้ <code class="text-violet-300">gemini-3.8-flash</code> แตกสคริปต์และ Prompt อัตโนมัติ</p>
+        </div>
+
+        <div id="testConnectionResult" class="hidden rounded-xl border p-3.5 text-sm"></div>
+
+        <div class="flex flex-col gap-3 pt-2 sm:flex-row">
+          <button id="testConnectionBtn" type="button" class="touch-target flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-600 bg-studio-bg px-4 py-3 text-sm font-semibold text-slate-200 transition hover:border-cyan-500/60 hover:text-cyan-300 active:scale-95">
+            <i data-lucide="plug-zap" class="h-4 w-4"></i>
+            <span>ทดสอบการเชื่อมต่อ</span>
+          </button>
+          <button id="saveSettingsBtn" type="button" class="touch-target flex flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-500 active:scale-95">
+            <i data-lucide="save" class="h-4 w-4"></i>
+            <span>บันทึกการตั้งค่า</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SUCCESS / RESULT MODAL ==================== -->
+  <div id="successModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md rounded-2xl border border-emerald-500/30 bg-studio-surface p-6 text-center shadow-2xl">
+      <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400">
+        <i data-lucide="check-circle-2" class="h-9 w-9"></i>
+      </div>
+      <h3 class="text-xl font-bold text-white">ส่งโปรเจกต์สำเร็จ!</h3>
+      <p id="successModalMsg" class="mt-2 text-sm text-slate-300">ระบบได้รับข้อมูลโปรเจกต์ของคุณและเริ่มเตรียมการสร้างวิดีโอแล้ว</p>
+
+      <div class="mt-6 flex flex-col gap-3">
+        <button id="goToDashboardBtn" type="button" class="touch-target flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-500 active:scale-95">
+          <i data-lucide="layout-dashboard" class="h-4 w-4"></i>
+          <span>ไปที่หน้าติดตามสถานะ</span>
+        </button>
+        <button id="resetFormBtn" type="button" class="touch-target flex w-full items-center justify-center gap-2 rounded-xl border border-studio-border bg-studio-bg px-4 py-3 text-sm font-semibold text-slate-200 transition hover:bg-slate-800 active:scale-95">
+          <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
+          <span>ล้างฟอร์มเพื่อสร้างโปรเจกต์ใหม่</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex max-w-sm flex-col gap-2.5"></div>
+
+  <script>
+    // ==================== STATE & STORAGE ====================
+    const STORAGE_KEY_GAS = 'ai_video_studio_gas_url';
+    const STORAGE_KEY_GEMINI = 'ai_video_studio_gemini_key';
+
+    const state = {
+      activeTab: 'create',
+      gasUrl: '',
+      geminiKey: '',
+      aspectRatio: '9:16',
+      scenes: [
+        { scene_no: 1, duration: 5, video_prompt_en: '' }
+      ],
+      projects: [],
+      statusFilter: 'ALL',
+      isDemoData: false,
+      mergeAspect: '9:16',
+      mergeClips: [],
+      mergeAudioFile: null,
+      isMerging: false,
+      mergedObjectUrl: ''
+    };
+
+    function safeGetStorage(key) {
+      try {
+        return localStorage.getItem(key) || '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function safeSetStorage(key, val) {
+      try {
+        localStorage.setItem(key, val);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // ==================== TOAST HELPER ====================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'border-emerald-500/40 bg-emerald-950/95 text-emerald-200',
+        error: 'border-rose-500/40 bg-rose-950/95 text-rose-200',
+        warning: 'border-amber-500/40 bg-amber-950/95 text-amber-200',
+        info: 'border-indigo-500/40 bg-slate-900/95 text-slate-100'
+      };
+      const icons = {
+        success: 'check-circle',
+        error: 'alert-circle',
+        warning: 'alert-triangle',
+        info: 'info'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `flex items-start gap-3 rounded-xl border px-4 py-3.5 text-sm shadow-2xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <i data-lucide="${icons[type] || 'info'}" class="mt-0.5 h-5 w-5 shrink-0"></i>
+        <span class="leading-snug">${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+      if (window.lucide) lucide.createIcons({ nodes: [toast] });
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 4200);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    async function copyTextToClipboard(text) {
+      if (!text) return false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (_) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    // ==================== HEADER & SETTINGS ====================
+    function updateHeaderStatus() {
+      const dot = document.getElementById('statusDot');
+      const text = document.getElementById('statusText');
+      const hasGas = Boolean(state.gasUrl);
+      const hasGem = Boolean(state.geminiKey);
+
+      if (hasGas && hasGem) {
+        dot.className = 'h-2.5 w-2.5 rounded-full bg-emerald-400';
+        text.textContent = 'เชื่อมต่อ GAS & Gemini พร้อมใช้งาน';
+      } else if (hasGas) {
+        dot.className = 'h-2.5 w-2.5 rounded-full bg-sky-400';
+        text.textContent = 'ตั้งค่า GAS แล้ว (ยังไม่ใส่ Gemini Key)';
+      } else if (hasGem) {
+        dot.className = 'h-2.5 w-2.5 rounded-full bg-amber-400';
+        text.textContent = 'ตั้งค่า Gemini แล้ว (ยังไม่ใส่ GAS URL)';
+      } else {
+        dot.className = 'h-2.5 w-2.5 rounded-full bg-amber-400';
+        text.textContent = 'ยังไม่ตั้งค่าการเชื่อมต่อ';
+      }
+    }
+
+    function openSettingsModal() {
+      document.getElementById('gasUrlInput').value = state.gasUrl;
+      document.getElementById('geminiKeyInput').value = state.geminiKey;
+      const resBox = document.getElementById('testConnectionResult');
+      resBox.classList.add('hidden');
+      resBox.textContent = '';
+      const modal = document.getElementById('settingsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveSettings() {
+      const gasVal = document.getElementById('gasUrlInput').value.trim();
+      const gemVal = document.getElementById('geminiKeyInput').value.trim();
+
+      if (gasVal && !gasVal.startsWith('https://')) {
+        showToast('Google Apps Script URL ต้องขึ้นต้นด้วย https://', 'warning');
+        return;
+      }
+
+      state.gasUrl = gasVal;
+      state.geminiKey = gemVal;
+      safeSetStorage(STORAGE_KEY_GAS, gasVal);
+      safeSetStorage(STORAGE_KEY_GEMINI, gemVal);
+      updateHeaderStatus();
+      closeSettingsModal();
+      showToast('บันทึกการตั้งค่าเรียบร้อยแล้ว', 'success');
+    }
+
+    async function testConnection() {
+      const gasVal = document.getElementById('gasUrlInput').value.trim();
+      const resBox = document.getElementById('testConnectionResult');
+      const btn = document.getElementById('testConnectionBtn');
+
+      if (!gasVal) {
+        resBox.className = 'rounded-xl border border-amber-500/40 bg-amber-950/50 p-3.5 text-sm text-amber-200';
+        resBox.textContent = 'กรุณากรอก Google Apps Script Web App URL ก่อนทดสอบ';
+        resBox.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<i data-lucide="loader-2" class="h-4 w-4 animate-spin"></i><span>กำลังทดสอบ...</span>';
+      if (window.lucide) lucide.createIcons({ nodes: [btn] });
+
+      try {
+        const sep = gasVal.includes('?') ? '&' : '?';
+        const resp = await fetch(`${gasVal}${sep}action=test`, { method: 'GET' });
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status}`);
+        }
+        const text = await resp.text();
+        let parsedMsg = 'เชื่อมต่อ Google Apps Script สำเร็จ!';
+        try {
+          const json = JSON.parse(text);
+          if (json.status === 'error') {
+            throw new Error(json.message || 'เกิดข้อผิดพลาดจาก Google Apps Script');
+          }
+          if (json.message) {
+            parsedMsg = json.message;
+          } else {
+            const count = Array.isArray(json) ? json.length : (Array.isArray(json.projects) ? json.projects.length : null);
+            if (count !== null) {
+              parsedMsg += ` (พบข้อมูล ${count} โปรเจกต์)`;
+            }
+          }
+        } catch (parseErr) {
+          if (parseErr.message && !parseErr.message.includes('JSON')) {
+            throw parseErr;
+          }
+        }
+        resBox.className = 'rounded-xl border border-emerald-500/40 bg-emerald-950/50 p-3.5 text-sm text-emerald-200';
+        resBox.textContent = parsedMsg;
+      } catch (err) {
+        resBox.className = 'rounded-xl border border-rose-500/40 bg-rose-950/50 p-3.5 text-sm text-rose-200';
+        resBox.textContent = `ไม่สามารถเชื่อมต่อได้: ${err.message} (ตรวจสอบว่า Deploy เป็น "Anyone" และ URL ลงท้ายด้วย /exec)`;
+      } finally {
+        resBox.classList.remove('hidden');
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="plug-zap" class="h-4 w-4"></i><span>ทดสอบการเชื่อมต่อ</span>';
+        if (window.lucide) lucide.createIcons({ nodes: [btn] });
+      }
+    }
+
+    // ==================== TAB NAVIGATION ====================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const panels = {
+        create: document.getElementById('tabCreate'),
+        dashboard: document.getElementById('tabDashboard'),
+        merger: document.getElementById('tabMerger')
+      };
+      const buttons = {
+        create: document.getElementById('tabBtnCreate'),
+        dashboard: document.getElementById('tabBtnDashboard'),
+        merger: document.getElementById('tabBtnMerger')
+      };
+      const activeCls = 'touch-target flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-2.5 py-2.5 text-xs font-semibold text-white shadow-md shadow-indigo-600/20 transition sm:gap-2 sm:px-4 sm:text-sm md:text-base';
+      const inactiveCls = 'touch-target flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2.5 text-xs font-semibold text-slate-400 transition hover:bg-slate-800/70 hover:text-slate-200 sm:gap-2 sm:px-4 sm:text-sm md:text-base';
+
+      Object.keys(panels).forEach(key => {
+        const isCurrent = key === tab;
+        panels[key].classList.toggle('hidden', !isCurrent);
+        buttons[key].className = isCurrent ? activeCls : inactiveCls;
+        buttons[key].setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+      });
+
+      if (tab === 'dashboard') {
+        if (state.gasUrl && state.projects.length === 0 && !state.isDemoData) {
+          fetchProjects();
+        } else {
+          renderDashboard();
+        }
+      } else if (tab === 'merger') {
+        renderMergeClips();
+      }
+    }
+
+    // ==================== VOICEOVER STATS ====================
+    function updateVoiceoverStats() {
+      const text = document.getElementById('fullVoiceover').value;
+      const shortPauses = (text.match(/<short pause>/gi) || []).length;
+      const longPauses = (text.match(/<pause>/gi) || []).length;
+      const cleanText = text.replace(/<(short\s+)?pause>/gi, ' ').trim();
+
+      const charCount = cleanText.replace(/\s+/g, '').length;
+      // Estimate Thai words (~4.5 chars/word if no spaces, or split spaces + Thai char heuristic)
+      const spaceWords = cleanText ? cleanText.split(/\s+/).filter(Boolean).length : 0;
+      const estimatedWords = cleanText.length === 0 ? 0 : Math.max(spaceWords, Math.round(charCount / 4.2));
+      // Average Thai narration speed ~11.5 chars/sec + pause durations
+      const speakingSec = Math.round((charCount / 11.5) + (shortPauses * 0.5) + (longPauses * 1.2));
+
+      document.getElementById('voiceCharCount').textContent = `${charCount} ตัวอักษร`;
+      document.getElementById('voiceWordCount').textContent = `ประมาณ ${estimatedWords} คำ`;
+      document.getElementById('voiceEstDuration').textContent = `เวลาพูดโดยประมาณ: ${speakingSec} วินาที`;
+    }
+
+    function insertPauseTag(tag) {
+      const textarea = document.getElementById('fullVoiceover');
+      const start = textarea.selectionStart ?? textarea.value.length;
+      const end = textarea.selectionEnd ?? textarea.value.length;
+      const before = textarea.value.slice(0, start);
+      const after = textarea.value.slice(end);
+      const spacerBefore = before && !before.endsWith(' ') && !before.endsWith('\n') ? ' ' : '';
+      const spacerAfter = after && !after.startsWith(' ') && !after.startsWith('\n') ? ' ' : '';
+      textarea.value = before + spacerBefore + tag + spacerAfter + after;
+      const newPos = (before + spacerBefore + tag + spacerAfter).length;
+      textarea.focus();
+      textarea.setSelectionRange(newPos, newPos);
+      updateVoiceoverStats();
+    }
+
+    // ==================== SCENES EDITOR ====================
+    function renderScenes() {
+      const container = document.getElementById('scenesContainer');
+      container.innerHTML = '';
+
+      let totalDuration = 0;
+      state.scenes.forEach((scene, idx) => {
+        scene.scene_no = idx + 1;
+        totalDuration += Number(scene.duration) || 5;
+
+        const isDone = Boolean(scene.copied_done);
+        const card = document.createElement('div');
+        card.className = `rounded-xl border p-4 transition ${isDone ? 'border-emerald-500/40 bg-emerald-950/20' : 'border-studio-border bg-studio-card hover:border-slate-600'}`;
+        card.innerHTML = `
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="flex h-8 min-w-[2rem] items-center justify-center rounded-lg bg-indigo-500/20 px-2.5 text-sm font-bold text-indigo-300">
+                ฉากที่ ${scene.scene_no}
+              </span>
+              <button type="button" data-idx="${idx}" class="scene-done-btn flex min-h-[36px] items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition ${isDone ? 'border-emerald-500/50 bg-emerald-500/20 text-emerald-300' : 'border-studio-border bg-studio-bg text-slate-400 hover:text-slate-200'}">
+                <i data-lucide="${isDone ? 'check-circle-2' : 'circle'}" class="h-3.5 w-3.5"></i>
+                <span>${isDone ? 'เจนแล้ว' : 'รอเจน'}</span>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- Copy Prompt Button -->
+              <button type="button" data-idx="${idx}" class="scene-copy-btn flex min-h-[40px] items-center gap-1.5 rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-3.5 text-xs font-semibold text-indigo-200 transition hover:bg-indigo-500/30 active:scale-95">
+                <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+                <span>📋 คัดลอก Prompt</span>
+              </button>
+
+              <!-- Duration Toggle 5s / 10s -->
+              <div class="flex rounded-lg border border-studio-border bg-studio-bg p-1">
+                <button type="button" data-idx="${idx}" data-dur="5" class="scene-dur-btn min-h-[36px] min-w-[44px] rounded-md px-2 text-xs font-semibold transition ${Number(scene.duration) === 5 ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}">5s</button>
+                <button type="button" data-idx="${idx}" data-dur="10" class="scene-dur-btn min-h-[36px] min-w-[44px] rounded-md px-2 text-xs font-semibold transition ${Number(scene.duration) === 10 ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}">10s</button>
+              </div>
+
+              <!-- Delete Scene -->
+              <button type="button" data-idx="${idx}" aria-label="ลบฉากที่ ${scene.scene_no}" class="scene-del-btn flex h-10 w-10 items-center justify-center rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-400 transition hover:bg-rose-500/20 active:scale-95">
+                <i data-lucide="trash-2" class="h-4 w-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <textarea data-idx="${idx}" rows="3" placeholder="Cinematic 4K prompt in English describing camera angle, lighting, subject, and motion..." class="scene-prompt-input w-full rounded-xl border border-studio-border bg-studio-bg p-3.5 text-sm leading-relaxed text-slate-100 placeholder-slate-500 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">${escapeHtml(scene.video_prompt_en)}</textarea>
+        `;
+        container.appendChild(card);
+      });
+
+      document.getElementById('scenesSummaryText').textContent = `ทั้งหมด ${state.scenes.length} ฉาก • ความยาวรวม ${totalDuration} วินาที`;
+      if (window.lucide) lucide.createIcons({ nodes: [container] });
+    }
+
+    function addScene() {
+      state.scenes.push({
+        scene_no: state.scenes.length + 1,
+        duration: 5,
+        video_prompt_en: ''
+      });
+      renderScenes();
+    }
+
+    // ==================== GEMINI AI SCRIPT & SCENE GENERATOR ====================
+    async function generateWithGemini() {
+      const rawText = document.getElementById('rawContent').value.trim();
+      const topic = document.getElementById('topicTitle').value.trim();
+
+      if (!state.geminiKey) {
+        showToast('กรุณาตั้งค่า Gemini API Key ในหน้าต่างตั้งค่า (รูปฟันเฟือง) ก่อนใช้งาน', 'warning');
+        openSettingsModal();
+        return;
+      }
+
+      if (!rawText && !topic) {
+        showToast('กรุณาวางบทความหรือเนื้อหาดิบ (หรือกรอกหัวข้อคลิป) ก่อนให้ AI แตกสคริปต์', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('generateAiBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i data-lucide="loader-2" class="h-5 w-5 animate-spin"></i><span>กำลังให้ Gemini 3.8 Flash แตกสคริปต์และ Prompt...</span>';
+      if (window.lucide) lucide.createIcons({ nodes: [btn] });
+
+      const systemInstruction = `You are an expert Thai AI Video Director and Scriptwriter.
+Convert the provided topic and raw content into a structured JSON object for AI video production.
+Requirements:
+1. "full_voiceover": A natural, engaging Thai voiceover script ready for TTS narration. Use <short pause> for brief breaths and <pause> for dramatic/section breaks.
+2. "scenes": An array of 6 to 10 scenes matching the flow of the voiceover. Each item must have:
+   - "scene_no": integer starting from 1
+   - "duration": either 5 or 10 (seconds)
+   - "video_prompt_en": A detailed Cinematic 4K English video generation prompt (lighting, camera movement, subject, mood, ${state.aspectRatio} framing).
+Return ONLY valid JSON matching this schema.`;
+
+      const userPrompt = `Topic: ${topic || '(ไม่ระบุหัวข้อ)'}\nAspect Ratio: ${state.aspectRatio}\nRaw Content:\n${rawText || topic}`;
+
+      const fallbackModels = ['gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite'];
+      const requestBody = JSON.stringify({
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+        generationConfig: {
+          temperature: 0.7,
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              full_voiceover: { type: 'STRING' },
+              scenes: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    scene_no: { type: 'INTEGER' },
+                    duration: { type: 'INTEGER' },
+                    video_prompt_en: { type: 'STRING' }
+                  },
+                  required: ['scene_no', 'duration', 'video_prompt_en']
+                }
+              }
+            },
+            required: ['full_voiceover', 'scenes']
+          }
+        }
+      });
+
+      try {
+        let data = null;
+        let usedModel = '';
+        let lastError = null;
+
+        for (let mIdx = 0; mIdx < fallbackModels.length; mIdx++) {
+          const modelId = fallbackModels[mIdx];
+          if (mIdx > 0) {
+            btn.innerHTML = `<i data-lucide="loader-2" class="h-5 w-5 animate-spin"></i><span>กำลังสลับไปใช้ ${modelId} (โมเดลหลักมีผู้ใช้งานหนาแน่น)...</span>`;
+            if (window.lucide) lucide.createIcons({ nodes: [btn] });
+            await new Promise(r => setTimeout(r, 1200));
+          }
+
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: requestBody
+          });
+
+          const json = await response.json();
+          if (response.ok) {
+            data = json;
+            usedModel = modelId;
+            break;
+          }
+
+          const errMsg = json?.error?.message || `Gemini API Error (${response.status})`;
+          lastError = new Error(errMsg);
+
+          // Retry with fallback model on temporary high demand / rate limit / unavailable model
+          const isRetryable = response.status === 503 || response.status === 429 || response.status === 404 || /high demand|overloaded|unavailable|try again/i.test(errMsg);
+          if (!isRetryable) {
+            throw lastError;
+          }
+        }
+
+        if (!data) {
+          throw lastError || new Error('โมเดลทั้งหมดมีผู้ใช้งานหนาแน่นชั่วคราว กรุณาลองใหม่อีกครั้ง');
+        }
+
+        const rawJsonText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawJsonText) {
+          throw new Error('ไม่พบผลลัพธ์จาก Gemini API');
+        }
+
+        const parsed = JSON.parse(rawJsonText);
+        if (typeof parsed.full_voiceover === 'string') {
+          document.getElementById('fullVoiceover').value = parsed.full_voiceover;
+          updateVoiceoverStats();
+        }
+        if (Array.isArray(parsed.scenes) && parsed.scenes.length > 0) {
+          state.scenes = parsed.scenes.map((s, i) => ({
+            scene_no: i + 1,
+            duration: Number(s.duration) === 10 ? 10 : 5,
+            video_prompt_en: String(s.video_prompt_en || '')
+          }));
+          renderScenes();
+        }
+
+        showToast(`แตกสคริปต์สำเร็จ! สร้างบทพากย์และ ${state.scenes.length} ฉากเรียบร้อย`, 'success');
+      } catch (err) {
+        showToast(`เกิดข้อผิดพลาดจาก Gemini API: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="sparkles" class="h-5 w-5"></i><span>✨ ให้ Gemini แตกสคริปต์และ Prompt อัตโนมัติ</span>';
+        if (window.lucide) lucide.createIcons({ nodes: [btn] });
+      }
+    }
+
+    // ==================== SUBMIT TO GOOGLE APPS SCRIPT ====================
+    async function submitProject() {
+      if (!state.gasUrl) {
+        showToast('กรุณาตั้งค่า Google Apps Script Web App URL ก่อนส่งงาน', 'warning');
+        openSettingsModal();
+        return;
+      }
+
+      const topicTitle = document.getElementById('topicTitle').value.trim();
+      const fullVoiceover = document.getElementById('fullVoiceover').value.trim();
+
+      if (!topicTitle) {
+        showToast('กรุณากรอกชื่อหัวข้อคลิป (Topic_Title)', 'warning');
+        document.getElementById('topicTitle').focus();
+        return;
+      }
+      if (!fullVoiceover) {
+        showToast('กรุณากรอกบทพากย์รวม (Full Voiceover Script)', 'warning');
+        document.getElementById('fullVoiceover').focus();
+        return;
+      }
+      if (state.scenes.length === 0 || state.scenes.some(s => !s.video_prompt_en.trim())) {
+        showToast('กรุณาตรวจสอบให้ทุกฉากมี Video Prompt (EN) ให้ครบถ้วน', 'warning');
+        return;
+      }
+
+      const payload = {
+        topic_title: topicTitle,
+        aspect_ratio: state.aspectRatio,
+        video_model: document.getElementById('videoModel').value,
+        voice_name: document.getElementById('voiceName').value,
+        full_voiceover: fullVoiceover,
+        scenes: state.scenes.map((s, idx) => ({
+          scene_no: idx + 1,
+          duration: Number(s.duration) === 10 ? 10 : 5,
+          video_prompt_en: s.video_prompt_en.trim()
+        })),
+        submitted_at: new Date().toISOString()
+      };
+
+      const btn = document.getElementById('submitProjectBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i data-lucide="loader-2" class="h-6 w-6 animate-spin"></i><span>กำลังส่งข้อมูลไปยัง Google Apps Script...</span>';
+      if (window.lucide) lucide.createIcons({ nodes: [btn] });
+
+      try {
+        const resp = await fetch(state.gasUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const text = await resp.text();
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status}: ${text}`);
+        }
+
+        let projectIdMsg = '';
+        try {
+          const json = JSON.parse(text);
+          if (json.status === 'error' || json.error) {
+            throw new Error(json.message || json.error);
+          }
+          if (json.Project_ID || json.project_id) {
+            projectIdMsg = ` (รหัสโปรเจกต์: ${json.Project_ID || json.project_id})`;
+          }
+        } catch (parseErr) {
+          if (parseErr.message && !parseErr.message.includes('JSON')) {
+            throw parseErr;
+          }
+        }
+
+        document.getElementById('successModalMsg').textContent = `ส่งโปรเจกต์ "${topicTitle}" ไปยัง Google Apps Script เรียบร้อยแล้ว${projectIdMsg}`;
+        const modal = document.getElementById('successModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } catch (err) {
+        showToast(`ส่งข้อมูลไม่สำเร็จ: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="rocket" class="h-6 w-6"></i><span>🚀 ส่งข้อมูลไปสร้างวิดีโอ (Send to Google Apps Script)</span>';
+        if (window.lucide) lucide.createIcons({ nodes: [btn] });
+      }
+    }
+
+    function resetCreateForm() {
+      document.getElementById('topicTitle').value = '';
+      document.getElementById('rawContent').value = '';
+      document.getElementById('fullVoiceover').value = '';
+      state.scenes = [{ scene_no: 1, duration: 5, video_prompt_en: '' }];
+      updateVoiceoverStats();
+      renderScenes();
+      const modal = document.getElementById('successModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      showToast('ล้างฟอร์มเรียบร้อย พร้อมสร้างโปรเจกต์ใหม่', 'info');
+    }
+
+    // ==================== DASHBOARD & STATUS ====================
+    async function fetchProjects() {
+      if (!state.gasUrl) {
+        showToast('กรุณาตั้งค่า Google Apps Script Web App URL ก่อนดึงสถานะ', 'warning');
+        openSettingsModal();
+        return;
+      }
+
+      const btn = document.getElementById('refreshStatusBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i data-lucide="loader-2" class="h-4 w-4 animate-spin"></i><span>กำลังโหลด...</span>';
+      if (window.lucide) lucide.createIcons({ nodes: [btn] });
+
+      try {
+        const sep = state.gasUrl.includes('?') ? '&' : '?';
+        const resp = await fetch(`${state.gasUrl}${sep}action=list`, { method: 'GET' });
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status}`);
+        }
+        const data = await resp.json();
+        const list = Array.isArray(data) ? data : (Array.isArray(data.projects) ? data.projects : (Array.isArray(data.data) ? data.data : []));
+        state.projects = list;
+        state.isDemoData = false;
+        const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        document.getElementById('dashboardLastUpdated').textContent = `อัปเดตล่าสุดเมื่อ ${nowStr} • พบ ${list.length} โปรเจกต์`;
+        renderDashboard();
+        showToast('อัปเดตสถานะโปรเจกต์ล่าสุดแล้ว', 'success');
+      } catch (err) {
+        showToast(`ไม่สามารถดึงข้อมูลจาก GAS ได้: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="refresh-cw" class="h-4 w-4"></i><span>🔄 รีเฟรชสถานะ</span>';
+        if (window.lucide) lucide.createIcons({ nodes: [btn] });
+      }
+    }
+
+    function loadDemoProjects() {
+      state.isDemoData = true;
+      state.projects = [
+        {
+          Project_ID: 'VID-20261130-01',
+          Topic_Title: '5 ความลับของหลุมดำที่นักวิทยาศาสตร์เพิ่งค้นพบ',
+          Status: 'COMPLETED',
+          Completed_Scenes: 8,
+          Total_Scenes: 8,
+          Aspect_Ratio: '9:16',
+          Video_Model: 'fal-ai/veo3',
+          Drive_Folder_URL: 'https://drive.google.com',
+          Final_MP4_URL: 'https://drive.google.com'
+        },
+        {
+          Project_ID: 'VID-20261130-02',
+          Topic_Title: 'สรุปเทรนด์ AI ปี 2027 สำหรับคนทำงานออฟฟิศ',
+          Status: 'PROCESSING',
+          Completed_Scenes: 6,
+          Total_Scenes: 8,
+          Aspect_Ratio: '16:9',
+          Video_Model: 'fal-ai/kling-video/v1.6/pro/text-to-video',
+          Drive_Folder_URL: 'https://drive.google.com'
+        },
+        {
+          Project_ID: 'VID-20261130-03',
+          Topic_Title: 'ทำไมกาแฟดริปถึงรสชาติดีกว่ากาแฟสำเร็จรูป',
+          Status: 'READY',
+          Completed_Scenes: 0,
+          Total_Scenes: 6,
+          Aspect_Ratio: '9:16',
+          Video_Model: 'fal-ai/veo2'
+        }
+      ];
+      document.getElementById('dashboardLastUpdated').textContent = 'กำลังแสดงข้อมูลตัวอย่าง (Demo Mode) — ตั้งค่า GAS URL เพื่อดูข้อมูลจริง';
+      renderDashboard();
+      showToast('โหลดข้อมูลตัวอย่างเรียบร้อย', 'info');
+    }
+
+    function normalizeProject(p) {
+      const id = p.Project_ID || p.project_id || p.id || '-';
+      const title = p.Topic_Title || p.topic_title || p.title || 'ไม่มีชื่อหัวข้อ';
+      const rawStatus = String(p.Status || p.status || 'READY').toUpperCase().trim();
+      const done = Number(p.Completed_Scenes ?? p.completed_scenes ?? p.done_scenes ?? 0);
+      const total = Number(p.Total_Scenes ?? p.total_scenes ?? (Array.isArray(p.scenes) ? p.scenes.length : 0));
+      const driveUrl = p.Drive_Folder_URL || p.drive_folder_url || p.drive_url || p.folderUrl || '';
+      const mp4Url = p.final_video_url || p.Final_Video_URL || p.Final_MP4_URL || p.final_mp4_url || p.video_url || p.finalVideoUrl || '';
+      const aspect = p.Aspect_Ratio || p.aspect_ratio || '';
+      const model = p.Video_Model || p.video_model || '';
+      return { id, title, status: rawStatus, done, total, driveUrl, mp4Url, aspect, model };
+    }
+
+    function renderDashboard() {
+      const grid = document.getElementById('projectsGrid');
+      const normalized = state.projects.map(normalizeProject);
+
+      const counts = {
+        ALL: normalized.length,
+        READY: normalized.filter(x => x.status === 'READY').length,
+        PROCESSING: normalized.filter(x => x.status === 'PROCESSING').length,
+        COMPLETED: normalized.filter(x => x.status === 'COMPLETED').length
+      };
+
+      document.getElementById('countAll').textContent = counts.ALL;
+      document.getElementById('countReady').textContent = counts.READY;
+      document.getElementById('countProcessing').textContent = counts.PROCESSING;
+      document.getElementById('countCompleted').textContent = counts.COMPLETED;
+
+      const filtered = state.statusFilter === 'ALL'
+        ? normalized
+        : normalized.filter(x => x.status === state.statusFilter);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full flex flex-col items-center justify-center rounded-2xl border border-dashed border-studio-border bg-studio-surface/60 px-6 py-14 text-center">
+            <div class="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-800 text-slate-400">
+              <i data-lucide="folder-open" class="h-7 w-7"></i>
+            </div>
+            <h3 class="text-base font-semibold text-white">ยังไม่มีรายการโปรเจกต์ในหมวดนี้</h3>
+            <p class="mt-1 max-w-md text-sm text-slate-400">
+              ${state.gasUrl ? 'กดปุ่ม "🔄 รีเฟรชสถานะ" เพื่อโหลดข้อมูลล่าสุดจาก Google Apps Script หรือสร้างโปรเจกต์ใหม่' : 'กรุณาตั้งค่า Google Apps Script Web App URL หรือกด "ดูข้อมูลตัวอย่าง" เพื่อทดสอบหน้าจอ'}
+            </p>
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons({ nodes: [grid] });
+        return;
+      }
+
+      grid.innerHTML = '';
+      filtered.forEach(item => {
+        const pct = item.total > 0 ? Math.min(100, Math.round((item.done / item.total) * 100)) : (item.status === 'COMPLETED' ? 100 : 0);
+
+        let badgeClass = 'border-sky-500/40 bg-sky-500/15 text-sky-300';
+        let barClass = 'bg-sky-500';
+        let dotHtml = '<span class="h-2 w-2 rounded-full bg-sky-400"></span>';
+
+        if (item.status === 'PROCESSING') {
+          badgeClass = 'badge-processing border-amber-500/50 bg-amber-500/15 text-amber-300';
+          barClass = 'bg-amber-400';
+          dotHtml = '<span class="h-2 w-2 rounded-full bg-amber-400 animate-ping"></span>';
+        } else if (item.status === 'COMPLETED') {
+          badgeClass = 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
+          barClass = 'bg-emerald-500';
+          dotHtml = '<span class="h-2 w-2 rounded-full bg-emerald-400"></span>';
+        } else if (item.status === 'ERROR' || item.status === 'FAILED') {
+          badgeClass = 'border-rose-500/40 bg-rose-500/15 text-rose-300';
+          barClass = 'bg-rose-500';
+          dotHtml = '<span class="h-2 w-2 rounded-full bg-rose-400"></span>';
+        }
+
+        const card = document.createElement('article');
+        card.className = 'flex flex-col justify-between rounded-2xl border border-studio-border bg-studio-surface p-5 shadow-lg transition hover:border-slate-600';
+        card.innerHTML = `
+          <div>
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <span class="rounded-lg border border-studio-border bg-studio-bg px-2.5 py-1 font-mono text-xs text-slate-300">${escapeHtml(item.id)}</span>
+              <span class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-bold tracking-wide ${badgeClass}">
+                ${dotHtml}
+                <span>${escapeHtml(item.status)}</span>
+              </span>
+            </div>
+
+            <h3 class="mb-3 line-clamp-2 text-base font-bold leading-snug text-white sm:text-lg">${escapeHtml(item.title)}</h3>
+
+            ${(item.aspect || item.model) ? `
+              <div class="mb-4 flex flex-wrap gap-2 text-xs text-slate-400">
+                ${item.aspect ? `<span class="rounded-md bg-studio-bg px-2 py-1 border border-studio-border">${escapeHtml(item.aspect)}</span>` : ''}
+                ${item.model ? `<span class="truncate max-w-[240px] rounded-md bg-studio-bg px-2 py-1 border border-studio-border">${escapeHtml(item.model)}</span>` : ''}
+              </div>
+            ` : ''}
+
+            <!-- Progress Bar -->
+            <div class="mb-4">
+              <div class="mb-1.5 flex items-center justify-between text-xs font-medium">
+                <span class="text-slate-400">ความคืบหน้าการสร้างฉาก</span>
+                <span class="text-slate-200">${item.done} / ${item.total || '?'} ฉาก (${pct}%)</span>
+              </div>
+              <div class="h-2.5 w-full overflow-hidden rounded-full bg-studio-bg">
+                <div class="h-full rounded-full transition-all duration-500 ${barClass}" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Shortcuts -->
+          <div class="mt-2 flex flex-wrap gap-2.5 border-t border-studio-border pt-4">
+            ${item.driveUrl ? `
+              <a href="${escapeHtml(item.driveUrl)}" target="_blank" rel="noopener noreferrer" class="touch-target flex flex-1 items-center justify-center gap-2 rounded-xl border border-studio-border bg-studio-bg px-3.5 py-2.5 text-sm font-medium text-slate-200 transition hover:border-indigo-500/60 hover:text-indigo-300 active:scale-95">
+                <i data-lucide="folder" class="h-4 w-4 shrink-0 text-amber-400"></i>
+                <span>📂 เปิดโฟลเดอร์ Google Drive</span>
+              </a>
+            ` : ''}
+            ${item.mp4Url ? `
+              <a href="${escapeHtml(item.mp4Url)}" target="_blank" rel="noopener noreferrer" class="touch-target flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow transition hover:bg-emerald-500 active:scale-95">
+                <i data-lucide="play-circle" class="h-4 w-4 shrink-0"></i>
+                <span>🎬 ดูวิดีโอสำเร็จรูป (Final MP4)</span>
+              </a>
+            ` : ''}
+            ${(!item.driveUrl && !item.mp4Url) ? `
+              <span class="text-xs text-slate-500">ลิงก์ไฟล์จะปรากฏเมื่อระบบสร้างโฟลเดอร์หรือวิดีโอเสร็จสิ้น</span>
+            ` : ''}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      if (window.lucide) lucide.createIcons({ nodes: [grid] });
+    }
+
+    // ==================== TAB 3: IN-BROWSER VIDEO MERGER ====================
+    function renderMergeClips() {
+      const list = document.getElementById('mergeClipsList');
+      const countText = document.getElementById('mergeClipsCountText');
+      if (state.mergeClips.length === 0) {
+        countText.textContent = 'ยังไม่ได้เลือกไฟล์คลิป';
+        list.innerHTML = `
+          <div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-studio-border bg-studio-bg/50 px-4 py-10 text-center">
+            <i data-lucide="upload-cloud" class="mb-2 h-8 w-8 text-slate-500"></i>
+            <p class="text-sm text-slate-400">กดปุ่ม <strong>"+ เพิ่มไฟล์คลิป (MP4)"</strong> ด้านบนเพื่อเลือกคลิปจากแท็บเล็ต</p>
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons({ nodes: [list] });
+        return;
+      }
+
+      countText.textContent = `เลือกแล้ว ${state.mergeClips.length} คลิป (จัดลำดับได้ด้วยปุ่ม ↑ ↓)`;
+      list.innerHTML = '';
+      state.mergeClips.forEach((file, idx) => {
+        const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-3 rounded-xl border border-studio-border bg-studio-card p-3';
+        row.innerHTML = `
+          <div class="flex min-w-0 items-center gap-3">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-500/20 text-xs font-bold text-indigo-300">${idx + 1}</span>
+            <div class="min-w-0">
+              <p class="truncate text-sm font-medium text-white">${escapeHtml(file.name)}</p>
+              <p class="text-xs text-slate-400">${sizeMb} MB</p>
+            </div>
+          </div>
+          <div class="flex shrink-0 items-center gap-1.5">
+            <button type="button" data-idx="${idx}" class="merge-up-btn flex h-9 w-9 items-center justify-center rounded-lg border border-studio-border bg-studio-bg text-slate-300 hover:text-white disabled:opacity-30" ${idx === 0 ? 'disabled' : ''}>
+              <i data-lucide="arrow-up" class="h-4 w-4"></i>
+            </button>
+            <button type="button" data-idx="${idx}" class="merge-down-btn flex h-9 w-9 items-center justify-center rounded-lg border border-studio-border bg-studio-bg text-slate-300 hover:text-white disabled:opacity-30" ${idx === state.mergeClips.length - 1 ? 'disabled' : ''}>
+              <i data-lucide="arrow-down" class="h-4 w-4"></i>
+            </button>
+            <button type="button" data-idx="${idx}" class="merge-del-btn flex h-9 w-9 items-center justify-center rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20">
+              <i data-lucide="trash-2" class="h-4 w-4"></i>
+            </button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+      if (window.lucide) lucide.createIcons({ nodes: [list] });
+    }
+
+    async function startBrowserMerge() {
+      if (state.isMerging) return;
+      if (state.mergeClips.length === 0) {
+        showToast('กรุณาเพิ่มไฟล์คลิปอย่างน้อย 1 ไฟล์ก่อนรวมวิดีโอ', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('startMergeBtn');
+      const progressBox = document.getElementById('mergeProgressBox');
+      const resultBox = document.getElementById('mergeResultBox');
+      const statusLabel = document.getElementById('mergeStatusLabel');
+      const percentLabel = document.getElementById('mergePercentLabel');
+      const progressBar = document.getElementById('mergeProgressBar');
+      const canvas = document.getElementById('mergeCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const width = state.mergeAspect === '16:9' ? 1280 : 720;
+      const height = state.mergeAspect === '16:9' ? 720 : 1280;
+      canvas.width = width;
+      canvas.height = height;
+
+      state.isMerging = true;
+      btn.disabled = true;
+      btn.innerHTML = '<i data-lucide="loader-2" class="h-6 w-6 animate-spin"></i><span>กำลังรวมคลิปวิดีโอ... (ห้ามปิดหน้านี้)</span>';
+      if (window.lucide) lucide.createIcons({ nodes: [btn] });
+      progressBox.classList.remove('hidden');
+      resultBox.classList.add('hidden');
+
+      let audioCtx = null;
+      let voiceEl = null;
+      let voiceUrl = '';
+      const tempUrls = [];
+
+      try {
+        const AudioContextCls = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextCls();
+        if (audioCtx.state === 'suspended') await audioCtx.resume();
+        const dest = audioCtx.createMediaStreamDestination();
+
+        if (state.mergeAudioFile) {
+          voiceUrl = URL.createObjectURL(state.mergeAudioFile);
+          voiceEl = document.createElement('audio');
+          voiceEl.src = voiceUrl;
+          voiceEl.crossOrigin = 'anonymous';
+          const voiceSrc = audioCtx.createMediaElementSource(voiceEl);
+          voiceSrc.connect(dest);
+        }
+
+        const canvasStream = canvas.captureStream(30);
+        const combinedTracks = [...canvasStream.getVideoTracks(), ...dest.stream.getAudioTracks()];
+        const combinedStream = new MediaStream(combinedTracks);
+
+        const mimeCandidates = [
+          'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+          'video/mp4',
+          'video/webm;codecs=vp9,opus',
+          'video/webm;codecs=vp8,opus',
+          'video/webm'
+        ];
+        const chosenMime = mimeCandidates.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+        const recorder = chosenMime
+          ? new MediaRecorder(combinedStream, { mimeType: chosenMime, videoBitsPerSecond: 4500000 })
+          : new MediaRecorder(combinedStream);
+
+        const chunks = [];
+        recorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+
+        const stoppedPromise = new Promise(resolve => {
+          recorder.onstop = resolve;
+        });
+
+        recorder.start(250);
+        if (voiceEl) {
+          voiceEl.play().catch(() => {});
+        }
+
+        const total = state.mergeClips.length;
+        for (let i = 0; i < total; i++) {
+          const clipFile = state.mergeClips[i];
+          const pct = Math.round((i / total) * 100);
+          statusLabel.textContent = `กำลังรวมคลิปที่ ${i + 1} / ${total}: ${clipFile.name}`;
+          percentLabel.textContent = `${pct}%`;
+          progressBar.style.width = `${pct}%`;
+
+          const clipUrl = URL.createObjectURL(clipFile);
+          tempUrls.push(clipUrl);
+
+          const videoEl = document.createElement('video');
+          videoEl.src = clipUrl;
+          videoEl.playsInline = true;
+          videoEl.preload = 'auto';
+
+          // If external voiceover is provided, mute clip's native audio
+          if (voiceEl) {
+            videoEl.muted = true;
+          } else {
+            const clipAudioSrc = audioCtx.createMediaElementSource(videoEl);
+            clipAudioSrc.connect(dest);
+          }
+
+          await new Promise((resolve, reject) => {
+            videoEl.onloadedmetadata = resolve;
+            videoEl.onerror = () => reject(new Error(`ไม่สามารถอ่านไฟล์ ${clipFile.name}`));
+          });
+
+          await videoEl.play();
+
+          await new Promise(resolve => {
+            let rafId = 0;
+            const drawFrame = () => {
+              if (videoEl.paused || videoEl.ended) {
+                cancelAnimationFrame(rafId);
+                resolve();
+                return;
+              }
+              // Cover-fit draw onto target canvas
+              const vw = videoEl.videoWidth || width;
+              const vh = videoEl.videoHeight || height;
+              const scale = Math.max(width / vw, height / vh);
+              const dw = vw * scale;
+              const dh = vh * scale;
+              const dx = (width - dw) / 2;
+              const dy = (height - dh) / 2;
+              ctx.fillStyle = '#000000';
+              ctx.fillRect(0, 0, width, height);
+              ctx.drawImage(videoEl, dx, dy, dw, dh);
+              rafId = requestAnimationFrame(drawFrame);
+            };
+            videoEl.onended = () => {
+              cancelAnimationFrame(rafId);
+              resolve();
+            };
+            drawFrame();
+          });
+        }
+
+        if (voiceEl && !voiceEl.paused) {
+          voiceEl.pause();
+        }
+        recorder.stop();
+        await stoppedPromise;
+
+        statusLabel.textContent = 'กำลังจัดเตรียมไฟล์วิดีโอสำเร็จรูป...';
+        percentLabel.textContent = '100%';
+        progressBar.style.width = '100%';
+
+        const outMime = recorder.mimeType || (chosenMime || 'video/webm');
+        const ext = outMime.includes('mp4') ? 'mp4' : 'webm';
+        const blob = new Blob(chunks, { type: outMime });
+
+        if (state.mergedObjectUrl) URL.revokeObjectURL(state.mergedObjectUrl);
+        state.mergedObjectUrl = URL.createObjectURL(blob);
+
+        const previewVideo = document.getElementById('mergedPreviewVideo');
+        previewVideo.src = state.mergedObjectUrl;
+        const dlLink = document.getElementById('downloadMergedLink');
+        dlLink.href = state.mergedObjectUrl;
+        dlLink.download = `AI_Studio_Final_${Date.now()}.${ext}`;
+
+        resultBox.classList.remove('hidden');
+        showToast('รวมวิดีโอเสร็จสมบูรณ์! กดดาวน์โหลดได้เลยครับ', 'success');
+      } catch (err) {
+        showToast(`เกิดข้อผิดพลาดในการรวมคลิป: ${err.message}`, 'error');
+      } finally {
+        tempUrls.forEach(u => URL.revokeObjectURL(u));
+        if (voiceUrl) URL.revokeObjectURL(voiceUrl);
+        if (audioCtx) audioCtx.close().catch(() => {});
+        state.isMerging = false;
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="film" class="h-6 w-6"></i><span>🎬 เริ่มรวมคลิปเป็นวิดีโอเดียว</span>';
+        if (window.lucide) lucide.createIcons({ nodes: [btn] });
+      }
+    }
+
+    // ==================== INITIALIZATION & EVENT LISTENERS ====================
+    function init() {
+      state.gasUrl = safeGetStorage(STORAGE_KEY_GAS);
+      state.geminiKey = safeGetStorage(STORAGE_KEY_GEMINI);
+      updateHeaderStatus();
+      updateVoiceoverStats();
+      renderScenes();
+      renderDashboard();
+
+      // Header & Settings Modal
+      document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
+      document.getElementById('headerStatusPill').addEventListener('click', openSettingsModal);
+      document.getElementById('closeSettingsBtn').addEventListener('click', closeSettingsModal);
+      document.getElementById('saveSettingsBtn').addEventListener('click', saveSettings);
+      document.getElementById('testConnectionBtn').addEventListener('click', testConnection);
+
+      document.getElementById('toggleKeyVisBtn').addEventListener('click', () => {
+        const input = document.getElementById('geminiKeyInput');
+        const isPass = input.type === 'password';
+        input.type = isPass ? 'text' : 'password';
+        const icon = document.getElementById('toggleKeyIcon');
+        icon.setAttribute('data-lucide', isPass ? 'eye-off' : 'eye');
+        if (window.lucide) lucide.createIcons({ nodes: [document.getElementById('toggleKeyVisBtn')] });
+      });
+
+      // Tabs
+      document.getElementById('tabBtnCreate').addEventListener('click', () => switchTab('create'));
+      document.getElementById('tabBtnDashboard').addEventListener('click', () => switchTab('dashboard'));
+      document.getElementById('tabBtnMerger').addEventListener('click', () => switchTab('merger'));
+
+      // Tab 3: Video Merger Controls
+      document.querySelectorAll('.merge-aspect-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mergeAspect = btn.dataset.mergeAspect;
+          document.querySelectorAll('.merge-aspect-btn').forEach(b => {
+            if (b.dataset.mergeAspect === state.mergeAspect) {
+              b.className = 'merge-aspect-btn touch-target flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white shadow transition';
+            } else {
+              b.className = 'merge-aspect-btn touch-target flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-400 transition hover:text-slate-200';
+            }
+          });
+        });
+      });
+
+      document.getElementById('mergeVideoFiles').addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        if (files.length > 0) {
+          state.mergeClips.push(...files);
+          renderMergeClips();
+        }
+        e.target.value = '';
+      });
+
+      document.getElementById('clearMergeClipsBtn').addEventListener('click', () => {
+        state.mergeClips = [];
+        renderMergeClips();
+      });
+
+      document.getElementById('mergeClipsList').addEventListener('click', (e) => {
+        const upBtn = e.target.closest('.merge-up-btn');
+        if (upBtn) {
+          const idx = Number(upBtn.dataset.idx);
+          if (idx > 0) {
+            [state.mergeClips[idx - 1], state.mergeClips[idx]] = [state.mergeClips[idx], state.mergeClips[idx - 1]];
+            renderMergeClips();
+          }
+          return;
+        }
+        const downBtn = e.target.closest('.merge-down-btn');
+        if (downBtn) {
+          const idx = Number(downBtn.dataset.idx);
+          if (idx < state.mergeClips.length - 1) {
+            [state.mergeClips[idx + 1], state.mergeClips[idx]] = [state.mergeClips[idx], state.mergeClips[idx + 1]];
+            renderMergeClips();
+          }
+          return;
+        }
+        const delBtn = e.target.closest('.merge-del-btn');
+        if (delBtn) {
+          const idx = Number(delBtn.dataset.idx);
+          state.mergeClips.splice(idx, 1);
+          renderMergeClips();
+        }
+      });
+
+      document.getElementById('mergeAudioFile').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) {
+          state.mergeAudioFile = file;
+          document.getElementById('mergeAudioLabel').textContent = file.name;
+          document.getElementById('clearMergeAudioBtn').classList.remove('hidden');
+          document.getElementById('clearMergeAudioBtn').classList.add('flex');
+        }
+      });
+
+      document.getElementById('clearMergeAudioBtn').addEventListener('click', () => {
+        state.mergeAudioFile = null;
+        document.getElementById('mergeAudioFile').value = '';
+        document.getElementById('mergeAudioLabel').textContent = 'เลือกไฟล์เสียงพากย์...';
+        document.getElementById('clearMergeAudioBtn').classList.add('hidden');
+        document.getElementById('clearMergeAudioBtn').classList.remove('flex');
+      });
+
+      document.getElementById('startMergeBtn').addEventListener('click', startBrowserMerge);
+
+      // Aspect Ratio Segmented Control
+      document.querySelectorAll('.aspect-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.aspectRatio = btn.dataset.aspect;
+          document.querySelectorAll('.aspect-btn').forEach(b => {
+            if (b.dataset.aspect === state.aspectRatio) {
+              b.className = 'aspect-btn touch-target flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 py-2.5 text-sm font-medium text-white shadow transition';
+            } else {
+              b.className = 'aspect-btn touch-target flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-400 transition hover:text-slate-200';
+            }
+          });
+        });
+      });
+
+      // Voiceover stats & pause buttons
+      document.getElementById('fullVoiceover').addEventListener('input', updateVoiceoverStats);
+      document.querySelectorAll('.insert-pause-btn').forEach(btn => {
+        btn.addEventListener('click', () => insertPauseTag(btn.dataset.pause));
+      });
+
+      // AI Script Generator
+      document.getElementById('generateAiBtn').addEventListener('click', generateWithGemini);
+
+      document.getElementById('copyVoiceoverBtn').addEventListener('click', async () => {
+        const text = document.getElementById('fullVoiceover').value.trim();
+        if (!text) {
+          showToast('ยังไม่มีบทพากย์ให้คัดลอก', 'warning');
+          return;
+        }
+        const ok = await copyTextToClipboard(text);
+        showToast(ok ? 'คัดลอกบทพากย์เรียบร้อยแล้ว' : 'ไม่สามารถคัดลอกอัตโนมัติได้ กรุณากดคัดลอกด้วยตนเอง', ok ? 'success' : 'error');
+      });
+
+      document.getElementById('copyAllPromptsBtn').addEventListener('click', async () => {
+        const lines = state.scenes
+          .filter(sc => sc.video_prompt_en && sc.video_prompt_en.trim())
+          .map((sc, i) => `Scene ${i + 1} (${sc.duration}s):\n${sc.video_prompt_en.trim()}`);
+        if (lines.length === 0) {
+          showToast('ยังไม่มี Prompt ในฉากให้คัดลอก', 'warning');
+          return;
+        }
+        const ok = await copyTextToClipboard(lines.join('\n\n'));
+        showToast(ok ? `คัดลอก Prompt ทั้ง ${lines.length} ฉากเรียบร้อยแล้ว` : 'ไม่สามารถคัดลอกอัตโนมัติได้', ok ? 'success' : 'error');
+      });
+
+      // Scenes Event Delegation
+      const scenesContainer = document.getElementById('scenesContainer');
+      scenesContainer.addEventListener('click', async (e) => {
+        const copyBtn = e.target.closest('.scene-copy-btn');
+        if (copyBtn) {
+          const idx = Number(copyBtn.dataset.idx);
+          const scene = state.scenes[idx];
+          if (!scene || !scene.video_prompt_en.trim()) {
+            showToast('ฉากนี้ยังไม่มี Prompt ให้คัดลอก', 'warning');
+            return;
+          }
+          const ok = await copyTextToClipboard(scene.video_prompt_en.trim());
+          if (ok) {
+            scene.copied_done = true;
+            showToast(`คัดลอก Prompt ฉากที่ ${scene.scene_no} แล้ว พร้อมวางใน Google Flow!`, 'success');
+            renderScenes();
+          } else {
+            showToast('ไม่สามารถคัดลอกอัตโนมัติได้', 'error');
+          }
+          return;
+        }
+        const doneBtn = e.target.closest('.scene-done-btn');
+        if (doneBtn) {
+          const idx = Number(doneBtn.dataset.idx);
+          if (state.scenes[idx]) {
+            state.scenes[idx].copied_done = !state.scenes[idx].copied_done;
+            renderScenes();
+          }
+          return;
+        }
+        const durBtn = e.target.closest('.scene-dur-btn');
+        if (durBtn) {
+          const idx = Number(durBtn.dataset.idx);
+          const dur = Number(durBtn.dataset.dur);
+          if (state.scenes[idx]) {
+            state.scenes[idx].duration = dur;
+            renderScenes();
+          }
+          return;
+        }
+        const delBtn = e.target.closest('.scene-del-btn');
+        if (delBtn) {
+          if (state.scenes.length <= 1) {
+            showToast('ต้องมีอย่างน้อย 1 ฉากในโปรเจกต์', 'warning');
+            return;
+          }
+          const idx = Number(delBtn.dataset.idx);
+          state.scenes.splice(idx, 1);
+          renderScenes();
+        }
+      });
+
+      scenesContainer.addEventListener('input', (e) => {
+        const promptInput = e.target.closest('.scene-prompt-input');
+        if (promptInput) {
+          const idx = Number(promptInput.dataset.idx);
+          if (state.scenes[idx]) {
+            state.scenes[idx].video_prompt_en = promptInput.value;
+          }
+        }
+      });
+
+      document.getElementById('addSceneTopBtn').addEventListener('click', addScene);
+      document.getElementById('addSceneBottomBtn').addEventListener('click', addScene);
+
+      // Submit Project
+      document.getElementById('submitProjectBtn').addEventListener('click', submitProject);
+
+      // Success Modal Actions
+      document.getElementById('goToDashboardBtn').addEventListener('click', () => {
+        const modal = document.getElementById('successModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        switchTab('dashboard');
+        if (state.gasUrl) fetchProjects();
+      });
+      document.getElementById('resetFormBtn').addEventListener('click', resetCreateForm);
+
+      // Dashboard Actions
+      document.getElementById('refreshStatusBtn').addEventListener('click', fetchProjects);
+      document.getElementById('loadDemoBtn').addEventListener('click', loadDemoProjects);
+
+      document.querySelectorAll('.filter-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          state.statusFilter = pill.dataset.filter;
+          document.querySelectorAll('.filter-pill').forEach(p => {
+            if (p.dataset.filter === state.statusFilter) {
+              p.classList.add('bg-indigo-600', 'text-white', 'font-semibold');
+              p.classList.remove('border', 'border-studio-border', 'bg-studio-surface');
+            } else {
+              p.classList.remove('bg-indigo-600', 'text-white', 'font-semibold');
+              p.classList.add('border', 'border-studio-border', 'bg-studio-surface');
+            }
+          });
+          renderDashboard();
+        });
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>
